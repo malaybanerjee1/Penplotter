@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Moons — Topographic Surface-Analysis Optical Crescent Pen Plotter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0d0f12;
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 999px;
+      background: #252a34;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #e2b857;
+      border: 2px solid #15181e;
+      margin-top: -5px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 5px;
+      border-radius: 999px;
+      background: #252a34;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #e2b857;
+      border: 2px solid #15181e;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Warm editorial gallery wall backdrop */
+    .gallery-wall {
+      background:
+        radial-gradient(circle at 50% 42%, #eceae4 0%, #dedbd3 68%, #cfccc3 100%);
+    }
+
+    .paper-frame {
+      box-shadow:
+        0 28px 65px -12px rgba(15, 16, 18, 0.42),
+        0 10px 24px -6px rgba(15, 16, 18, 0.25),
+        0 0 0 1px rgba(20, 20, 18, 0.10);
+      transition: filter 0.35s ease, transform 0.35s ease;
+    }
+
+    .optical-distance-blur {
+      filter: blur(2.6px) contrast(1.08);
+      transform: scale(0.95);
+    }
+
+    .checkerboard-bg {
+      background-color: #161920;
+      background-image:
+        linear-gradient(45deg, #1f232d 25%, transparent 25%),
+        linear-gradient(-45deg, #1f232d 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1f232d 75%),
+        linear-gradient(-45deg, transparent 75%, #1f232d 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    .drag-active {
+      outline: 2px dashed #e2b857;
+      outline-offset: -8px;
+      background-color: rgba(226, 184, 87, 0.10) !important;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #15181e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b313d;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row antialiased selection:bg-amber-200 selection:text-zinc-900">
+
+  <!-- Main Gallery & Topographic Studio Stage (Left / Top) -->
+  <main id="dropZoneMain" class="flex-1 gallery-wall text-zinc-900 flex flex-col justify-between p-3 sm:p-5 lg:p-6 min-h-[68vh] lg:min-h-screen relative transition-colors">
+    
+    <!-- Top 3-Stage Pipeline Progress Bar & Workspace Controls -->
+    <header class="w-full max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2.5 z-10">
+      
+      <!-- 3-Stage Pipeline Indicator -->
+      <div class="flex items-center flex-wrap gap-1.5 bg-[#15181e]/95 text-zinc-100 border border-zinc-800 rounded-xl px-2.5 py-1.5 shadow-lg backdrop-blur-md">
+        <div id="pillStage1" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono transition-all bg-zinc-800 text-zinc-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400" id="dotStage1"></span>
+          <span>01. Relief & Density</span>
+        </div>
+        <span class="text-zinc-600 text-xs">→</span>
+        <div id="pillStage2" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono transition-all bg-zinc-800 text-zinc-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400" id="dotStage2"></span>
+          <span>02. Subject Mask</span>
+        </div>
+        <span class="text-zinc-600 text-xs">→</span>
+        <div id="pillStage3" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono transition-all bg-[#e2b857]/20 text-[#f3d382] border border-[#e2b857]/40">
+          <span class="w-2 h-2 rounded-full bg-[#e2b857] animate-pulse" id="dotStage3"></span>
+          <span>03. Crescent Plotter</span>
+        </div>
+      </div>
+
+      <!-- Workspace View Mode & Live Plotter Telemetry -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center bg-[#15181e]/95 border border-zinc-800 rounded-xl p-1 shadow-lg">
+          <button type="button" data-view="split" class="view-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#e2b857] text-zinc-950 font-semibold transition">
+            Split: Inspector + Plotter
+          </button>
+          <button type="button" data-view="plotter" class="view-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-zinc-300 hover:text-white transition">
+            Plotter Focus
+          </button>
+          <button type="button" data-view="sticker" class="view-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-zinc-300 hover:text-white transition">
+            Surface Inspector
+          </button>
+        </div>
+
+        <div class="hidden sm:flex items-center gap-2 bg-[#15181e]/95 text-zinc-100 border border-zinc-800 rounded-xl px-3 py-1.5 shadow-lg">
+          <span class="text-[11px] font-mono text-zinc-400" id="telemetryCoords">C01/R001</span>
+          <span class="text-zinc-700">|</span>
+          <span class="text-[11px] font-mono text-zinc-300" id="telemetryPathLen">0.0m ink</span>
+          <span class="text-zinc-700">|</span>
+          <span class="text-[11px] font-mono text-[#e2b857] font-semibold" id="telemetryPercent">0%</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Center Dual-Stage Workspace: Topographic Surface Inspector + Archival Plotter Sheet -->
+    <div id="stageWrapper" class="flex-1 w-full max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-center gap-5 lg:gap-8 my-3 sm:my-4 relative">
+      
+      <!-- STAGE 1 & 2 CARD: Topographic Surface Inspector & Die-Cut Subject -->
+      <section id="stickerStageCard" class="w-full max-w-[305px] sm:max-w-[330px] bg-[#15181e]/95 text-zinc-100 border border-zinc-800/90 rounded-2xl p-3.5 shadow-2xl backdrop-blur-md flex flex-col gap-3 shrink-0 transition-all">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0" id="stickerStatusBadge">
+                Mapped
+              </span>
+              <span class="text-[11px] font-mono text-zinc-400 truncate" id="stickerSubjectLabel">Classical Woman</span>
+            </div>
+            <h2 class="text-xs font-semibold text-zinc-100 mt-1">Topographic Surface & Sticker Map</h2>
+          </div>
+          <button id="btnDownloadStickerQuick" type="button" title="Download Transparent Die-Cut Sticker PNG"
+            class="p-2 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Analysis Map Mode Switcher (Sticker / Ups & Downs Relief / Pixel Density) -->
+        <div class="grid grid-cols-3 gap-1 bg-[#0d0f12] p-1 rounded-xl border border-zinc-800/90 text-[10px] font-medium">
+          <button type="button" data-mapmode="sticker" class="map-mode-btn py-1.5 px-1.5 rounded-lg bg-[#e2b857] text-zinc-950 font-semibold transition text-center">
+            Die-Cut Sticker
+          </button>
+          <button type="button" data-mapmode="relief" class="map-mode-btn py-1.5 px-1.5 rounded-lg text-zinc-400 hover:text-zinc-200 transition text-center">
+            Ups & Downs
+          </button>
+          <button type="button" data-mapmode="density" class="map-mode-btn py-1.5 px-1.5 rounded-lg text-zinc-400 hover:text-zinc-200 transition text-center">
+            Pixel Density
+          </button>
+        </div>
+
+        <!-- Inspector Viewport -->
+        <div class="checkerboard-bg rounded-xl border border-zinc-700/80 aspect-[1/1.22] w-full flex items-center justify-center p-2.5 relative overflow-hidden">
+          <canvas id="inspectorCanvas" class="max-w-full max-h-full object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.65)]"></canvas>
+          
+          <!-- Legend pill for Relief & Density maps -->
+          <div id="mapLegendBadge" class="hidden absolute bottom-2 left-2 right-2 bg-[#0d0f12]/90 backdrop-blur-md border border-zinc-700/80 rounded-lg px-2 py-1 flex items-center justify-between text-[9px] font-mono">
+            <span class="flex items-center gap-1 text-amber-300"><span class="w-2 h-2 rounded-full bg-[#e2b857]"></span>Ups / Peaks</span>
+            <span class="flex items-center gap-1 text-slate-300"><span class="w-2 h-2 rounded-full bg-slate-500"></span>Plain</span>
+            <span class="flex items-center gap-1 text-indigo-300"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Downs / Valleys</span>
+          </div>
+
+          <!-- Analyzing Overlay Spinner -->
+          <div id="analysisOverlay" class="hidden absolute inset-0 bg-[#0d0f12]/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center">
+            <div class="w-7 h-7 border-2 border-[#e2b857] border-t-transparent rounded-full animate-spin mb-2.5"></div>
+            <div class="text-xs font-semibold text-zinc-100" id="analysisStepTitle">Analyzing Surface Relief...</div>
+            <div class="text-[10px] font-mono text-zinc-400 mt-0.5" id="analysisStepSub">Sobel gradients, Laplacian & area density</div>
+          </div>
+        </div>
+
+        <!-- Topographic Telemetry Grid (Plain %, Ups & Downs %, Mean Pixel Density, Dynamic Contrast) -->
+        <div class="bg-[#0d0f12]/90 border border-zinc-800/90 rounded-xl p-2.5 space-y-2">
+          <div class="grid grid-cols-2 gap-1.5">
+            <div class="bg-[#15181e] rounded-lg py-1.5 px-2 border border-zinc-800/80 flex items-center justify-between">
+              <span class="text-[9px] font-mono uppercase text-zinc-400">Plain / Flat</span>
+              <span class="text-xs font-mono font-semibold text-slate-200" id="metricPlainPct">54%</span>
+            </div>
+            <div class="bg-[#15181e] rounded-lg py-1.5 px-2 border border-zinc-800/80 flex items-center justify-between">
+              <span class="text-[9px] font-mono uppercase text-zinc-400">Ups & Downs</span>
+              <span class="text-xs font-mono font-semibold text-[#e2b857]" id="metricReliefPct">46%</span>
+            </div>
+            <div class="bg-[#15181e] rounded-lg py-1.5 px-2 border border-zinc-800/80 flex items-center justify-between">
+              <span class="text-[9px] font-mono uppercase text-zinc-400">Pixel Density</span>
+              <span class="text-xs font-mono font-semibold text-emerald-300" id="metricDensityMean">0.58</span>
+            </div>
+            <div class="bg-[#15181e] rounded-lg py-1.5 px-2 border border-zinc-800/80 flex items-center justify-between">
+              <span class="text-[9px] font-mono uppercase text-zinc-400">Dyn Contrast</span>
+              <span class="text-xs font-mono font-semibold text-sky-300" id="metricContrast">92%</span>
+            </div>
+          </div>
+
+          <!-- Mini Luminance & Density Distribution Histogram -->
+          <div>
+            <div class="flex justify-between text-[9px] font-mono text-zinc-500 mb-1">
+              <span>VALLEYS / INK</span>
+              <span>AREA DENSITY SPECTRUM</span>
+              <span>PEAKS / PAPER</span>
+            </div>
+            <canvas id="histogramCanvas" width="260" height="22" class="w-full h-5 rounded bg-[#15181e] border border-zinc-800/80 block"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 3 CARD: Archival Paper Sheet & Real-Time AxiDraw Pen Plotter -->
+      <section id="plotterStageWrapper" class="flex-1 flex items-center justify-center relative">
+        <div id="paperContainer" class="paper-frame rounded-[2px] overflow-hidden relative flex items-center justify-center">
+          <canvas id="plotterCanvas" class="block"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Transport & Optical Preview Bar -->
+    <footer class="w-full max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-2 z-10">
+      <div class="flex items-center bg-[#15181e]/95 text-zinc-100 border border-zinc-800 rounded-xl p-1.5 shadow-xl backdrop-blur-md gap-1">
+        <button id="btnPlayPause" type="button"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#e2b857] text-zinc-950 hover:bg-[#ecc76f] transition flex items-center gap-1.5">
+          <svg id="iconPlay" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="iconPause" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          <span id="lblPlayPause">Pause</span>
+        </button>
+
+        <button id="btnRestart" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white hover:bg-zinc-800 transition flex items-center gap-1.5"
+          title="Re-run Surface Analysis & Plot from Column 1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span>Re-Plot</span>
+        </button>
+
+        <button id="btnInstant" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white hover:bg-zinc-800 transition flex items-center gap-1.5"
+          title="Complete All Crescent Arcs Immediately">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+          <span>Instant</span>
+        </button>
+      </div>
+
+      <!-- Optical Distance / Squint Preview Toggle -->
+      <button id="btnOpticalBlur" type="button"
+        class="px-3.5 py-2 rounded-xl text-xs font-medium bg-[#15181e]/95 border border-zinc-800 text-zinc-200 hover:text-white hover:border-zinc-700 transition flex items-center gap-2 shadow-xl"
+        title="Simulates stepping back / squinting so the hidden portrait pops immediately">
+        <svg class="w-4 h-4 text-[#e2b857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <span id="lblOpticalBlur">Squint / Distance: Off</span>
+      </button>
+
+      <!-- Peek Underlying Topographic Map Toggle -->
+      <button id="btnPeekSource" type="button"
+        class="px-3.5 py-2 rounded-xl text-xs font-medium bg-[#15181e]/95 border border-zinc-800 text-zinc-200 hover:text-white hover:border-zinc-700 transition flex items-center gap-2 shadow-xl"
+        title="Overlay the segmented subject map beneath the plotted ink">
+        <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="12" cy="10" r="3"/>
+          <path d="M7 21v-2a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v2"/>
+        </svg>
+        <span id="lblPeekSource">Underlay Map: Off</span>
+      </button>
+    </footer>
+  </main>
+
+  <!-- Right Studio Control Sidebar -->
+  <aside class="w-full lg:w-[385px] xl:w-[405px] bg-[#15181e] border-t lg:border-t-0 lg:border-l border-zinc-800/90 flex flex-col justify-between lg:h-screen lg:overflow-y-auto">
+    <div class="p-5 space-y-5">
+      
+      <!-- Brand Header -->
+      <div class="flex items-center justify-between border-b border-zinc-800/80 pb-3.5">
+        <div>
+          <h1 class="text-sm font-bold tracking-tight text-zinc-100 flex items-center gap-2">
+            NEW MOONS STUDIO
+            <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#e2b857]/15 text-[#e2b857] border border-[#e2b857]/30">
+              TOPO-3D
+            </span>
+          </h1>
+          <p class="text-[11px] text-zinc-400 mt-0.5">
+            Relief & Pixel Density Analysis → Optical Crescent Plotter
+          </p>
+        </div>
+      </div>
+
+      <!-- SECTION 1: Image Input & Built-In 3D Shaded Subjects -->
+      <section class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">1. Subject Image & Upload</h2>
+          <span class="text-[10px] font-mono text-zinc-500">Drag & Drop Supported</span>
+        </div>
+
+        <label for="photoUploadInput"
+          class="w-full px-3.5 py-3 rounded-xl text-xs font-medium bg-[#0d0f12] text-zinc-100 border border-dashed border-zinc-700 hover:border-[#e2b857] hover:bg-zinc-900 transition flex items-center justify-center gap-2.5 cursor-pointer">
+          <svg class="w-4 h-4 text-[#e2b857] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Upload Portrait or Image (Auto-Analyzed)</span>
+        </label>
+        <input id="photoUploadInput" type="file" accept="image/*" class="hidden" />
+
+        <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+          <button type="button" data-sample="woman"
+            class="sample-btn px-2 py-2 rounded-lg text-[11px] font-medium bg-zinc-800 text-white border border-[#e2b857]/80 transition text-center">
+            Classical Woman
+          </button>
+          <button type="button" data-sample="profile"
+            class="sample-btn px-2 py-2 rounded-lg text-[11px] font-medium bg-[#0d0f12] text-zinc-300 border border-zinc-800 hover:border-zinc-700 transition text-center">
+            Sculpted Profile
+          </button>
+          <button type="button" data-sample="rose"
+            class="sample-btn px-2 py-2 rounded-lg text-[11px] font-medium bg-[#0d0f12] text-zinc-300 border border-zinc-800 hover:border-zinc-700 transition text-center">
+            Botanical Rose
+          </button>
+        </div>
+      </section>
+
+      <hr class="border-zinc-800/80" />
+
+      <!-- SECTION 2: Topographic Surface & Segmentation Engine -->
+      <section class="space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">2. Topographic Relief & Mask</h2>
+          <button id="btnReanalyze" type="button" class="text-[11px] font-mono text-[#e2b857] hover:underline underline-offset-2">
+            Re-Analyze
+          </button>
+        </div>
+
+        <!-- Relief Inflection (3D Ups & Downs Arc Bending) -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="sliderReliefInflection" class="text-zinc-200 font-medium">3D Relief Inflection (Ups/Downs)</label>
+            <span id="valReliefInflection" class="font-mono text-[#e2b857]">0.45×</span>
+          </div>
+          <input id="sliderReliefInflection" type="range" min="0" max="1.20" step="0.05" value="0.45" class="w-full" />
+        </div>
+
+        <!-- Edge & Ridge Sharpness Weight -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="sliderEdgeBoost" class="text-zinc-300 font-medium">Sobel Ridge & Contour Sharpness</label>
+            <span id="valEdgeBoost" class="font-mono text-zinc-400">38%</span>
+          </div>
+          <input id="sliderEdgeBoost" type="range" min="0" max="100" step="2" value="38" class="w-full" />
+        </div>
+
+        <!-- Background Cutout Sensitivity -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="sliderBgSensitivity" class="text-zinc-300 font-medium">BG Segmentation Threshold</label>
+            <span id="valBgSensitivity" class="font-mono text-zinc-400">40%</span>
+          </div>
+          <input id="sliderBgSensitivity" type="range" min="10" max="85" step="1" value="40" class="w-full" />
+        </div>
+
+        <!-- Die-Cut Sticker Border -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="sliderStickerBorder" class="text-zinc-300 font-medium">Die-Cut Vinyl Border</label>
+            <span id="valStickerBorder" class="font-mono text-zinc-400">9 px</span>
+          </div>
+          <input id="sliderStickerBorder" type="range" min="0" max="24" step="1" value="9" class="w-full" />
+        </div>
+      </section>
+
+      <hr class="border-zinc-800/80" />
+
+      <!-- SECTION 3: New Moons Crescent Plotter Geometry -->
+      <section class="space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">3. New Moons Crescent Grid</h2>
+          <button id="btnResetParams" type="button" class="text-[11px] text-zinc-400 hover:text-zinc-200 underline underline-offset-2">
+            Reset
+          </button>
+        </div>
+
+        <!-- Vertical Columns (24-42 range + wider flexibility) -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="sliderCols" class="text-zinc-300 font-medium">Vertical Columns</label>
+            <span id="valCols" class="font-mono text-zinc-400">26</span>
+          </div>
+          <input id="sliderCols" type="range" min="16" max="42" step="1" value="26" class="w-full" />
+        </div>
+
+        <!-- Crescents per Column -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="sliderRows" class="text-zinc-300 font-medium">Crescents per Column</label>
+            <span id="valRows" class="font-mono text-zinc-400">84</span>
+          </div>
+          <input id="sliderRows" type="range" min="48" max="125" step="1" value="84" class="w-full" />
+        </div>
+
+        <!-- Tonal Contrast / Gamma -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="sliderContrast" class="text-zinc-300 font-medium">Tonal Contrast Depth</label>
+            <span id="valContrast" class="font-mono text-zinc-400">1.45</span>
+          </div>
+          <input id="sliderContrast" type="range" min="0.70" max="2.40" step="0.05" value="1.45" class="w-full" />
+        </div>
+
+        <!-- Moon Arch Curvature -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="sliderArch" class="text-zinc-300 font-medium">Moon Arch Dome</label>
+            <span id="valArch" class="font-mono text-zinc-400">1.35×</span>
+          </div>
+          <input id="sliderArch" type="range" min="0.65" max="2.00" step="0.05" value="1.35" class="w-full" />
+        </div>
+
+        <!-- Continuous Full Field vs Subject Silhouette Only -->
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-xs text-zinc-300 font-medium">Outer Plain Field</span>
+          <div class="flex bg-[#0d0f12] border border-zinc-800 rounded-lg p-0.5 text-[11px]">
+            <button type="button" id="btnFieldContinuous" class="px-2.5 py-1 rounded-md bg-zinc-700 text-white font-medium transition">
+              Full Field
+            </button>
+            <button type="button" id="btnFieldSilhouette" class="px-2.5 py-1 rounded-md text-zinc-400 hover:text-zinc-200 transition">
+              Subject Only
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <hr class="border-zinc-800/80" />
+
+      <!-- SECTION 4: AxiDraw Plotter Mechanics & Edition -->
+      <section class="space-y-3.5">
+        <h2 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">4. AxiDraw Mechanics & Ink</h2>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <label for="sliderSpeed" class="text-zinc-300 font-medium">Plot Speed Multiplier</label>
+            <span id="valSpeed" class="font-mono text-zinc-400">16× (26/frame)</span>
+          </div>
+          <input id="sliderSpeed" type="range" min="1" max="50" step="1" value="16" class="w-full" />
+        </div>
+
+        <label class="flex items-center justify-between cursor-pointer select-none">
+          <span class="text-xs text-zinc-300 font-medium">Show AxiDraw Gantry & Pen Lift</span>
+          <input id="chkShowGantry" type="checkbox" checked class="w-4 h-4 rounded accent-[#e2b857] bg-zinc-800 border-zinc-700" />
+        </label>
+
+        <!-- Archival Paper & Ink Presets -->
+        <div class="grid grid-cols-3 gap-1.5 pt-1">
+          <button type="button" data-preset="classic"
+            class="preset-btn p-2 rounded-xl border border-[#e2b857]/80 bg-zinc-800/90 text-left transition">
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="w-3 h-3 rounded-full border border-zinc-500" style="background:#f4f2ec"></span>
+              <span class="w-3 h-3 rounded-full border border-zinc-600" style="background:#141513"></span>
+            </div>
+            <div class="text-[11px] font-medium text-zinc-100 leading-tight">Gallery Ink</div>
+          </button>
+
+          <button type="button" data-preset="indigo"
+            class="preset-btn p-2 rounded-xl border border-zinc-800 bg-[#0d0f12] hover:border-zinc-700 text-left transition">
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="w-3 h-3 rounded-full border border-zinc-500" style="background:#f3efe6"></span>
+              <span class="w-3 h-3 rounded-full border border-zinc-600" style="background:#172554"></span>
+            </div>
+            <div class="text-[11px] font-medium text-zinc-200 leading-tight">Prussian</div>
+          </button>
+
+          <button type="button" data-preset="blueprint"
+            class="preset-btn p-2 rounded-xl border border-zinc-800 bg-[#0d0f12] hover:border-zinc-700 text-left transition">
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="w-3 h-3 rounded-full border border-zinc-500" style="background:#0f172a"></span>
+              <span class="w-3 h-3 rounded-full border border-zinc-400" style="background:#f8fafc"></span>
+            </div>
+            <div class="text-[11px] font-medium text-zinc-200 leading-tight">Nocturne</div>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Multi-Format Export Footer -->
+    <div class="p-4 sm:p-5 border-t border-zinc-800/90 bg-[#0d0f12]/90 space-y-2">
+      <button id="btnExportSticker" type="button"
+        class="w-full px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition flex items-center justify-center gap-2">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        <span>Export Die-Cut Sticker PNG</span>
+      </button>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnExportPNG" type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-900 hover:bg-white transition flex items-center justify-center gap-1.5 shadow-sm">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Plotter PNG</span>
+        </button>
+
+        <button id="btnExportSVG" type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#e2b857]/15 text-[#f3d382] border border-[#e2b857]/35 hover:bg-[#e2b857]/25 transition flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <span>Vector SVG</span>
+        </button>
+      </div>
+      <p id="toastMessage" class="text-[11px] text-center text-emerald-400 h-4 transition-opacity opacity-0">
+        Exported successfully.
+      </p>
+    </div>
+  </aside>
+
+  <script>
+    /**
+     * NEW MOONS STUDIO — TOPOGRAPHIC SURFACE-ANALYSIS & OPTICAL CRESCENT PEN PLOTTER
+     * ----------------------------------------------------------------------------------
+     * Multi-Layer Pixel & Surface Geometry Pipeline:
+     * 1. Perceptual Luminance + Adaptive Percentile Stretching (2%–98% dynamic range normalization)
+     * 2. Sobel Gradient Magnitude (|∇I|) & Laplacian Curvature (ΔI) to classify:
+     *    - Convex "Ups" (peaks, highlights, raised facial ridges)
+     *    - Concave "Downs" (valleys, recesses, eye sockets, nostrils, lip parting)
+     *    - Flat "Plain Parts" (low-gradient smooth planes)
+     * 3. Foreground Segmentation & Auto-Framed Die-Cut Vinyl Sticker Extraction
+     * 4. Area-Integrated Cell Pixel Density Sampling + Topographic Crescent Modulation
+     */
+
+    const PRESETS = {
+      classic: {
+        name: 'Gallery Ink',
+        paper: '#f4f2ec',
+        ink: '#141513',
+        gantry: '#d97706'
+      },
+      indigo: {
+        name: 'Prussian',
+        paper: '#f3efe6',
+        ink: '#172554',
+        gantry: '#dc2626'
+      },
+      blueprint: {
+        name: 'Nocturne',
+        paper: '#0f172a',
+        ink: '#f8fafc',
+        gantry: '#38bdf8'
+      }
+    };
+
+    const DEFAULTS = {
+      cols: 26,
+      rows: 84,
+      contrast: 1.45,
+      arch: 1.35,
+      reliefInflection: 0.45,
+      edgeBoost: 38,
+      bgSensitivity: 40,
+      stickerBorder: 9,
+      fieldMode: 'continuous', // 'continuous' | 'silhouette'
+      speed: 16,
+      showGantry: true,
+      preset: 'classic'
+    };
+
+    const state = {
+      ...DEFAULTS,
+      isPlaying: true,
+      currentIndex: 0,
+      totalCrescents: 0,
+      crescents: [],
+      totalInkMeters: 0,
+      opticalBlur: false,
+      peekSource: false,
+      viewMode: 'split', // 'split' | 'plotter' | 'sticker'
+      inspectorMode: 'sticker', // 'sticker' | 'relief' | 'density'
+      subjectType: 'woman', // 'woman' | 'profile' | 'rose' | 'uploaded'
+      subjectTitle: 'Classical Woman',
+      uploadedImg: null,
+      paperWidth: 480,
+      paperHeight: 660,
+      dpr: Math.min(window.devicePixelRatio || 1, 2),
+      metrics: {
+        plainPct: 54,
+        reliefPct: 46,
+        densityMean: 0.58,
+        contrastPct: 92,
+        histogram: new Array(24).fill(0.25)
+      }
+    };
+
+    // DOM Canvases
+    const plotterCanvas = document.getElementById('plotterCanvas');
+    const ctx = plotterCanvas.getContext('2d');
+    const inspectorCanvas = document.getElementById('inspectorCanvas');
+    const inspCtx = inspectorCanvas.getContext('2d');
+    const histogramCanvas = document.getElementById('histogramCanvas');
+    const histCtx = histogramCanvas.getContext('2d');
+
+    const paperContainer = document.getElementById('paperContainer');
+    const stageWrapper = document.getElementById('stageWrapper');
+    const plotterStageWrapper = document.getElementById('plotterStageWrapper');
+    const stickerStageCard = document.getElementById('stickerStageCard');
+
+    // Offscreen Computer Vision & Surface Analysis Buffers
+    const ANALYSIS_W = 260;
+    const ANALYSIS_H = 340;
+    const rawCanvas = document.createElement('canvas');
+    rawCanvas.width = ANALYSIS_W;
+    rawCanvas.height = ANALYSIS_H;
+    const rawCtx = rawCanvas.getContext('2d', { willReadFrequently: true });
+
+    // High-Res Inspector Render Buffers (Die-Cut Sticker, Ups & Downs Relief Map, Pixel Density Field)
+    const INSP_W = 420;
+    const INSP_H = 520;
+    inspectorCanvas.width = INSP_W;
+    inspectorCanvas.height = INSP_H;
+
+    const stickerBufferCanvas = document.createElement('canvas');
+    stickerBufferCanvas.width = INSP_W;
+    stickerBufferCanvas.height = INSP_H;
+    const stickerBufCtx = stickerBufferCanvas.getContext('2d');
+
+    const reliefBufferCanvas = document.createElement('canvas');
+    reliefBufferCanvas.width = INSP_W;
+    reliefBufferCanvas.height = INSP_H;
+    const reliefBufCtx = reliefBufferCanvas.getContext('2d');
+
+    const densityBufferCanvas = document.createElement('canvas');
+    densityBufferCanvas.width = INSP_W;
+    densityBufferCanvas.height = INSP_H;
+    const densityBufCtx = densityBufferCanvas.getContext('2d');
+
+    // Topographic Sampling Maps aligned with Plotter Canvas Field (260 x 360)
+    const MAP_W = 260;
+    const MAP_H = 360;
+    const mapWorkCanvas = document.createElement('canvas');
+    mapWorkCanvas.width = MAP_W;
+    mapWorkCanvas.height = MAP_H;
+    const mapWorkCtx = mapWorkCanvas.getContext('2d', { willReadFrequently: true });
+
+    // Per-pixel topographic feature fields across MAP_W x MAP_H:
+    let normLumaField = new Float32Array(MAP_W * MAP_H);    // [0..1] percentile-stretched perceptual luminance
+    let maskField = new Float32Array(MAP_W * MAP_H);        // [0..1] segmented subject mask
+    let gradMagField = new Float32Array(MAP_W * MAP_H);     // [0..1] Sobel edge/slope magnitude |∇I|
+    let curvatureField = new Float32Array(MAP_W * MAP_H);   // [-1..+1] signed Laplacian (+ = convex "up", - = concave "down")
+
+    // Tactile cotton paper grain pattern
+    const grainCanvas = document.createElement('canvas');
+    grainCanvas.width = 160;
+    grainCanvas.height = 160;
+    const grainCtx = grainCanvas.getContext('2d');
+
+    function buildPaperGrain() {
+      const img = grainCtx.createImageData(160, 160);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = 128 + (Math.random() - 0.5) * 44;
+        d[i] = v;
+        d[i + 1] = v;
+        d[i + 2] = v - 4;
+        d[i + 3] = 13;
+      }
+      grainCtx.putImageData(img, 0, 0);
+    }
+
+    function setPipelineStage(stageNum) {
+      const pills = [
+        [document.getElementById('pillStage1'), document.getElementById('dotStage1')],
+        [document.getElementById('pillStage2'), document.getElementById('dotStage2')],
+        [document.getElementById('pillStage3'), document.getElementById('dotStage3')]
+      ];
+
+      pills.forEach(([pill, dot], idx) => {
+        const num = idx + 1;
+        if (num < stageNum) {
+          pill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono transition-all bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        } else if (num === stageNum) {
+          pill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono transition-all bg-[#e2b857]/20 text-[#f3d382] border border-[#e2b857]/40';
+          dot.className = 'w-2 h-2 rounded-full bg-[#e2b857] animate-pulse';
+        } else {
+          pill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono transition-all bg-zinc-800 text-zinc-400';
+          dot.className = 'w-2 h-2 rounded-full bg-zinc-600';
+        }
+      });
+    }
+
+    /**
+     * Built-in Subject 1: Sculptural Classical Woman's Bust (Rembrandt Lighting)
+     */
+    function drawBuiltInWoman(targetCtx, w, h) {
+      targetCtx.save();
+      const bg = targetCtx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#cfd4dc');
+      bg.addColorStop(1, '#bcc3ce');
+      targetCtx.fillStyle = bg;
+      targetCtx.fillRect(0, 0, w, h);
+
+      // Flowing dark hair silhouette
+      targetCtx.fillStyle = '#141416';
+      targetCtx.beginPath();
+      targetCtx.moveTo(w * 0.50, h * 0.08);
+      targetCtx.bezierCurveTo(w * 0.84, h * 0.08, w * 0.88, h * 0.44, w * 0.83, h * 0.72);
+      targetCtx.quadraticCurveTo(w * 0.78, h * 0.85, w * 0.66, h * 0.86);
+      targetCtx.lineTo(w * 0.34, h * 0.86);
+      targetCtx.quadraticCurveTo(w * 0.22, h * 0.85, w * 0.17, h * 0.72);
+      targetCtx.bezierCurveTo(w * 0.12, h * 0.44, w * 0.16, h * 0.08, w * 0.50, h * 0.08);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      // Hair crown highlights
+      const sheenL = targetCtx.createRadialGradient(w * 0.28, h * 0.24, 2, w * 0.28, h * 0.26, w * 0.16);
+      sheenL.addColorStop(0, 'rgba(145,150,160,0.58)');
+      sheenL.addColorStop(1, 'rgba(20,20,22,0)');
+      targetCtx.fillStyle = sheenL;
+      targetCtx.fillRect(0, 0, w, h);
+
+      const sheenR = targetCtx.createRadialGradient(w * 0.72, h * 0.24, 2, w * 0.72, h * 0.26, w * 0.16);
+      sheenR.addColorStop(0, 'rgba(125,130,140,0.50)');
+      sheenR.addColorStop(1, 'rgba(20,20,22,0)');
+      targetCtx.fillStyle = sheenR;
+      targetCtx.fillRect(0, 0, w, h);
+
+      // Neck & Shoulders
+      const neckGrad = targetCtx.createLinearGradient(w * 0.32, h * 0.64, w * 0.70, h * 0.94);
+      neckGrad.addColorStop(0, '#8d8d8d');
+      neckGrad.addColorStop(0.45, '#dedede');
+      neckGrad.addColorStop(1, '#545454');
+      targetCtx.fillStyle = neckGrad;
+      targetCtx.beginPath();
+      targetCtx.moveTo(w * 0.37, h * 0.62);
+      targetCtx.lineTo(w * 0.63, h * 0.62);
+      targetCtx.quadraticCurveTo(w * 0.76, h * 0.74, w * 0.82, h * 0.91);
+      targetCtx.quadraticCurveTo(w * 0.50, h * 0.95, w * 0.18, h * 0.91);
+      targetCtx.quadraticCurveTo(w * 0.24, h * 0.74, w * 0.37, h * 0.62);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      // Deep valley shadow under chin
+      const chinShadow = targetCtx.createRadialGradient(w * 0.50, h * 0.67, 4, w * 0.50, h * 0.68, w * 0.19);
+      chinShadow.addColorStop(0, 'rgba(12,12,15,0.94)');
+      chinShadow.addColorStop(0.65, 'rgba(25,25,28,0.45)');
+      chinShadow.addColorStop(1, 'rgba(25,25,28,0)');
+      targetCtx.fillStyle = chinShadow;
+      targetCtx.fillRect(w * 0.25, h * 0.58, w * 0.50, h * 0.24);
+
+      // Oval Face Clip
+      targetCtx.save();
+      targetCtx.beginPath();
+      targetCtx.moveTo(w * 0.50, h * 0.15);
+      targetCtx.bezierCurveTo(w * 0.74, h * 0.15, w * 0.75, h * 0.41, w * 0.70, h * 0.53);
+      targetCtx.bezierCurveTo(w * 0.65, h * 0.63, w * 0.56, h * 0.675, w * 0.50, h * 0.675);
+      targetCtx.bezierCurveTo(w * 0.44, h * 0.675, w * 0.35, h * 0.63, w * 0.30, h * 0.53);
+      targetCtx.bezierCurveTo(w * 0.25, h * 0.41, w * 0.26, h * 0.15, w * 0.50, h * 0.15);
+      targetCtx.closePath();
+      targetCtx.clip();
+
+      const faceGrad = targetCtx.createRadialGradient(w * 0.46, h * 0.35, w * 0.04, w * 0.50, h * 0.42, w * 0.33);
+      faceGrad.addColorStop(0, '#ffffff');
+      faceGrad.addColorStop(0.55, '#dfdfdf');
+      faceGrad.addColorStop(0.84, '#888888');
+      faceGrad.addColorStop(1, '#282828');
+      targetCtx.fillStyle = faceGrad;
+      targetCtx.fillRect(0, 0, w, h);
+
+      // Forehead & Cheekbone convex peaks
+      const forehead = targetCtx.createRadialGradient(w * 0.48, h * 0.25, 3, w * 0.49, h * 0.26, w * 0.18);
+      forehead.addColorStop(0, 'rgba(255,255,255,0.96)');
+      forehead.addColorStop(1, 'rgba(255,255,255,0)');
+      targetCtx.fillStyle = forehead;
+      targetCtx.fillRect(0, 0, w, h);
+
+      const cheekL = targetCtx.createRadialGradient(w * 0.37, h * 0.45, 2, w * 0.37, h * 0.46, w * 0.11);
+      cheekL.addColorStop(0, 'rgba(255,255,255,0.92)');
+      cheekL.addColorStop(1, 'rgba(255,255,255,0)');
+      targetCtx.fillStyle = cheekL;
+      targetCtx.fillRect(0, 0, w, h);
+
+      const cheekR = targetCtx.createRadialGradient(w * 0.63, h * 0.45, 2, w * 0.63, h * 0.46, w * 0.10);
+      cheekR.addColorStop(0, 'rgba(245,245,245,0.80)');
+      cheekR.addColorStop(1, 'rgba(255,255,255,0)');
+      targetCtx.fillStyle = cheekR;
+      targetCtx.fillRect(0, 0, w, h);
+
+      // Jawline & temple contour shadow
+      const jawShade = targetCtx.createRadialGradient(w * 0.50, h * 0.41, w * 0.16, w * 0.50, h * 0.42, w * 0.28);
+      jawShade.addColorStop(0, 'rgba(0,0,0,0)');
+      jawShade.addColorStop(0.75, 'rgba(15,15,15,0.34)');
+      jawShade.addColorStop(1, 'rgba(5,5,5,0.88)');
+      targetCtx.fillStyle = jawShade;
+      targetCtx.fillRect(0, 0, w, h);
+
+      const drawEye = (cx, cy, isRight) => {
+        const socket = targetCtx.createRadialGradient(cx, cy - 2, 2, cx, cy, w * 0.09);
+        socket.addColorStop(0, 'rgba(16,16,16,0.82)');
+        socket.addColorStop(0.6, 'rgba(40,40,40,0.35)');
+        socket.addColorStop(1, 'rgba(0,0,0,0)');
+        targetCtx.fillStyle = socket;
+        targetCtx.beginPath();
+        targetCtx.ellipse(cx, cy - 1, w * 0.085, h * 0.035, isRight ? -0.06 : 0.06, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.fillStyle = '#f5f5f5';
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx - w * 0.055, cy);
+        targetCtx.quadraticCurveTo(cx, cy - h * 0.022, cx + w * 0.055, cy);
+        targetCtx.quadraticCurveTo(cx, cy + h * 0.020, cx - w * 0.055, cy);
+        targetCtx.closePath();
+        targetCtx.fill();
+
+        targetCtx.fillStyle = '#09090b';
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy, w * 0.026, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.fillStyle = '#ffffff';
+        targetCtx.beginPath();
+        targetCtx.arc(cx - w * 0.008, cy - h * 0.005, w * 0.007, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.strokeStyle = '#050505';
+        targetCtx.lineWidth = 2.6;
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx - w * 0.058, cy + 1);
+        targetCtx.quadraticCurveTo(cx, cy - h * 0.024, cx + w * 0.058, cy + 1);
+        targetCtx.stroke();
+
+        targetCtx.strokeStyle = '#0e0e10';
+        targetCtx.lineWidth = 3.2;
+        targetCtx.lineCap = 'round';
+        targetCtx.beginPath();
+        if (!isRight) {
+          targetCtx.moveTo(cx - w * 0.068, cy - h * 0.033);
+          targetCtx.quadraticCurveTo(cx - w * 0.01, cy - h * 0.053, cx + w * 0.058, cy - h * 0.037);
+        } else {
+          targetCtx.moveTo(cx - w * 0.058, cy - h * 0.037);
+          targetCtx.quadraticCurveTo(cx + w * 0.01, cy - h * 0.053, cx + w * 0.068, cy - h * 0.033);
+        }
+        targetCtx.stroke();
+      };
+
+      drawEye(w * 0.395, h * 0.375, false);
+      drawEye(w * 0.605, h * 0.375, true);
+
+      // Nose ridge & tip highlight
+      const noseSide = targetCtx.createLinearGradient(w * 0.45, h * 0.39, w * 0.56, h * 0.49);
+      noseSide.addColorStop(0, 'rgba(55,55,55,0.2)');
+      noseSide.addColorStop(0.45, 'rgba(255,255,255,0.75)');
+      noseSide.addColorStop(1, 'rgba(25,25,25,0.55)');
+      targetCtx.fillStyle = noseSide;
+      targetCtx.beginPath();
+      targetCtx.ellipse(w * 0.505, h * 0.445, w * 0.042, h * 0.072, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      const noseTip = targetCtx.createRadialGradient(w * 0.495, h * 0.49, 1, w * 0.50, h * 0.48, w * 0.044);
+      noseTip.addColorStop(0, 'rgba(255,255,255,0.98)');
+      noseTip.addColorStop(1, 'rgba(255,255,255,0)');
+      targetCtx.fillStyle = noseTip;
+      targetCtx.fillRect(w * 0.42, h * 0.37, w * 0.16, h * 0.16);
+
+      const underNose = targetCtx.createRadialGradient(w * 0.50, h * 0.515, 2, w * 0.50, h * 0.515, w * 0.05);
+      underNose.addColorStop(0, 'rgba(10,10,10,0.88)');
+      underNose.addColorStop(1, 'rgba(12,12,12,0)');
+      targetCtx.fillStyle = underNose;
+      targetCtx.fillRect(w * 0.42, h * 0.49, w * 0.16, h * 0.06);
+
+      // Cupid's Bow Lips
+      targetCtx.fillStyle = '#202022';
+      targetCtx.beginPath();
+      targetCtx.moveTo(w * 0.415, h * 0.568);
+      targetCtx.quadraticCurveTo(w * 0.465, h * 0.546, w * 0.50, h * 0.556);
+      targetCtx.quadraticCurveTo(w * 0.535, h * 0.546, w * 0.585, h * 0.568);
+      targetCtx.quadraticCurveTo(w * 0.50, h * 0.574, w * 0.415, h * 0.568);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      targetCtx.strokeStyle = '#060606';
+      targetCtx.lineWidth = 2.5;
+      targetCtx.beginPath();
+      targetCtx.moveTo(w * 0.412, h * 0.568);
+      targetCtx.quadraticCurveTo(w * 0.50, h * 0.575, w * 0.588, h * 0.568);
+      targetCtx.stroke();
+
+      const lowerLip = targetCtx.createLinearGradient(w * 0.50, h * 0.570, w * 0.50, h * 0.598);
+      lowerLip.addColorStop(0, '#aeaeae');
+      lowerLip.addColorStop(0.55, '#686868');
+      lowerLip.addColorStop(1, '#161616');
+      targetCtx.fillStyle = lowerLip;
+      targetCtx.beginPath();
+      targetCtx.moveTo(w * 0.425, h * 0.570);
+      targetCtx.quadraticCurveTo(w * 0.50, h * 0.604, w * 0.575, h * 0.570);
+      targetCtx.quadraticCurveTo(w * 0.50, h * 0.576, w * 0.425, h * 0.570);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      // Chin peak
+      const chinLight = targetCtx.createRadialGradient(w * 0.50, h * 0.632, 2, w * 0.50, h * 0.632, w * 0.065);
+      chinLight.addColorStop(0, 'rgba(255,255,255,0.94)');
+      chinLight.addColorStop(1, 'rgba(255,255,255,0)');
+      targetCtx.fillStyle = chinLight;
+      targetCtx.fillRect(w * 0.38, h * 0.58, w * 0.24, h * 0.11);
+
+      targetCtx.restore();
+
+      // Hair strands framing temple
+      targetCtx.strokeStyle = 'rgba(14,14,16,0.92)';
+      targetCtx.lineWidth = 4.5;
+      targetCtx.beginPath();
+      targetCtx.moveTo(w * 0.50, h * 0.14);
+      targetCtx.quadraticCurveTo(w * 0.30, h * 0.21, w * 0.25, h * 0.44);
+      targetCtx.moveTo(w * 0.50, h * 0.14);
+      targetCtx.quadraticCurveTo(w * 0.70, h * 0.21, w * 0.75, h * 0.44);
+      targetCtx.stroke();
+
+      targetCtx.restore();
+    }
+
+    /**
+     * Built-in Subject 2: Sculpted Classical Profile Bust
+     */
+    function drawBuiltInProfile(targetCtx, w, h) {
+      targetCtx.save();
+      targetCtx.fillStyle = '#cfd4dc';
+      targetCtx.fillRect(0, 0, w, h);
+
+      targetCtx.fillStyle = '#161618';
+      targetCtx.beginPath();
+      targetCtx.arc(w * 0.34, h * 0.34, w * 0.22, 0, Math.PI * 2);
+      targetCtx.arc(w * 0.24, h * 0.40, w * 0.11, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      const skinGrad = targetCtx.createLinearGradient(w * 0.28, h * 0.20, w * 0.78, h * 0.75);
+      skinGrad.addColorStop(0, '#6e6e72');
+      skinGrad.addColorStop(0.55, '#e8e8ec');
+      skinGrad.addColorStop(1, '#ffffff');
+      targetCtx.fillStyle = skinGrad;
+
+      targetCtx.beginPath();
+      targetCtx.moveTo(w * 0.36, h * 0.16);
+      targetCtx.quadraticCurveTo(w * 0.58, h * 0.16, w * 0.64, h * 0.30);
+      targetCtx.lineTo(w * 0.73, h * 0.44);
+      targetCtx.lineTo(w * 0.65, h * 0.47);
+      targetCtx.quadraticCurveTo(w * 0.69, h * 0.50, w * 0.65, h * 0.52);
+      targetCtx.quadraticCurveTo(w * 0.68, h * 0.55, w * 0.64, h * 0.57);
+      targetCtx.quadraticCurveTo(w * 0.66, h * 0.64, w * 0.56, h * 0.65);
+      targetCtx.lineTo(w * 0.52, h * 0.74);
+      targetCtx.lineTo(w * 0.74, h * 0.88);
+      targetCtx.lineTo(w * 0.24, h * 0.88);
+      targetCtx.lineTo(w * 0.30, h * 0.55);
+      targetCtx.closePath();
+      targetCtx.fill();
+
+      const cheekShade = targetCtx.createRadialGradient(w * 0.48, h * 0.46, 4, w * 0.48, h * 0.46, w * 0.18);
+      cheekShade.addColorStop(0, 'rgba(30,30,34,0.45)');
+      cheekShade.addColorStop(1, 'rgba(30,30,34,0)');
+      targetCtx.fillStyle = cheekShade;
+      targetCtx.fillRect(0, 0, w, h);
+
+      targetCtx.strokeStyle = '#111113';
+      targetCtx.lineWidth = 3;
+      targetCtx.beginPath();
+      targetCtx.moveTo(w * 0.56, h * 0.33);
+      targetCtx.quadraticCurveTo(w * 0.61, h * 0.31, w * 0.64, h * 0.33);
+      targetCtx.stroke();
+
+      targetCtx.fillStyle = '#111113';
+      targetCtx.beginPath();
+      targetCtx.ellipse(w * 0.60, h * 0.37, w * 0.025, h * 0.013, 0.1, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      targetCtx.restore();
+    }
+
+    /**
+     * Built-in Subject 3: High-Contrast Botanical Rose
+     */
+    function drawBuiltInRose(targetCtx, w, h) {
+      targetCtx.save();
+      targetCtx.fillStyle = '#cfd4dc';
+      targetCtx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.50;
+      const cy = h * 0.42;
+
+      targetCtx.strokeStyle = '#1b261d';
+      targetCtx.lineWidth = 8;
+      targetCtx.beginPath();
+      targetCtx.moveTo(cx, cy + h * 0.15);
+      targetCtx.quadraticCurveTo(cx - 10, h * 0.72, cx + 6, h * 0.90);
+      targetCtx.stroke();
+
+      targetCtx.fillStyle = '#1e2b20';
+      targetCtx.beginPath();
+      targetCtx.ellipse(cx - w * 0.16, h * 0.70, w * 0.14, h * 0.055, -0.45, 0, Math.PI * 2);
+      targetCtx.ellipse(cx + w * 0.16, h * 0.75, w * 0.14, h * 0.055, 0.45, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      const rings = 6;
+      for (let ring = rings; ring >= 1; ring--) {
+        const radius = (ring / rings) * w * 0.34;
+        const petals = 5 + ring;
+        for (let p = 0; p < petals; p++) {
+          const ang = (p / petals) * Math.PI * 2 + ring * 0.65;
+          const px = cx + Math.cos(ang) * radius * 0.52;
+          const py = cy + Math.sin(ang) * radius * 0.52;
+
+          const grad = targetCtx.createRadialGradient(px, py - radius * 0.2, 2, px, py, radius * 0.75);
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.55, '#a8a8a8');
+          grad.addColorStop(1, '#141414');
+
+          targetCtx.fillStyle = grad;
+          targetCtx.beginPath();
+          targetCtx.arc(px, py, radius * 0.58, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+      }
+      targetCtx.restore();
+    }
+
+    /**
+     * MULTI-LAYER TOPOGRAPHIC PIXEL & SURFACE ANALYSIS ENGINE:
+     * 1. Extracts perceptual luminance (0.299R + 0.587G + 0.114B) on `rawCanvas`
+     * 2. Computes Sobel gradients (Gx, Gy) & magnitude |∇I| for edge/slope protection
+     * 3. Segments foreground subject from background via perimeter color modeling + flood fill
+     * 4. Generates Die-Cut Vinyl Sticker (`stickerBufferCanvas`)
+     * 5. Computes Adaptive Percentile Contrast Stretching (2%–98%), Signed Laplacian Curvature (ΔI)
+     *    for convex "Ups" vs concave "Downs" vs flat "Plain Parts", and renders:
+     *    - `reliefBufferCanvas` (Gold peaks, Slate plain parts, Indigo valleys)
+     *    - `densityBufferCanvas` (Area-integrated tonal + edge pixel density field)
+     * 6. Populates `normLumaField`, `maskField`, `gradMagField`, `curvatureField` for the Plotter
+     */
+    function analyzeTopographyAndBuildMaps() {
+      const w = ANALYSIS_W;
+      const h = ANALYSIS_H;
+      const imgData = rawCtx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      // Step 1: Perceptual Luminance + Sobel Gradient on raw input
+      const rawGray = new Float32Array(w * h);
+      for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+        rawGray[p] = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      }
+
+      const rawEdge = new Float32Array(w * h);
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const gx =
+            -rawGray[(y - 1) * w + (x - 1)] + rawGray[(y - 1) * w + (x + 1)]
+            - 2 * rawGray[y * w + (x - 1)] + 2 * rawGray[y * w + (x + 1)]
+            - rawGray[(y + 1) * w + (x - 1)] + rawGray[(y + 1) * w + (x + 1)];
+          const gy =
+            -rawGray[(y - 1) * w + (x - 1)] - 2 * rawGray[(y - 1) * w + x] - rawGray[(y - 1) * w + (x + 1)]
+            + rawGray[(y + 1) * w + (x - 1)] + 2 * rawGray[(y + 1) * w + x] + rawGray[(y + 1) * w + (x + 1)];
+          rawEdge[y * w + x] = Math.min(255, Math.hypot(gx, gy) * 0.25);
+        }
+      }
+
+      // Step 2: Perimeter Color Modeling & Flood-Fill Subject Segmentation
+      const sampleCoords = [
+        [2, 2], [w - 3, 2], [2, h - 3], [w - 3, h - 3],
+        [Math.floor(w * 0.5), 2], [2, Math.floor(h * 0.5)], [w - 3, Math.floor(h * 0.5)]
+      ];
+      let bgR = 0, bgG = 0, bgB = 0;
+      for (const [sx, sy] of sampleCoords) {
+        const idx = (sy * w + sx) * 4;
+        bgR += data[idx];
+        bgG += data[idx + 1];
+        bgB += data[idx + 2];
+      }
+      bgR /= sampleCoords.length;
+      bgG /= sampleCoords.length;
+      bgB /= sampleCoords.length;
+
+      const distThreshold = 18 + (state.bgSensitivity / 100) * 115;
+      const visited = new Uint8Array(w * h);
+      const isBg = new Uint8Array(w * h);
+      const queue = new Int32Array(w * h);
+      let head = 0, tail = 0;
+
+      const tryEnqueue = (x, y) => {
+        if (x < 0 || x >= w || y < 0 || y >= h) return;
+        const p = y * w + x;
+        if (visited[p]) return;
+        visited[p] = 1;
+
+        const idx = p * 4;
+        const colorDist = Math.hypot(data[idx] - bgR, data[idx + 1] - bgG, data[idx + 2] - bgB);
+        const effectiveDist = colorDist + rawEdge[p] * 0.55;
+        if (effectiveDist <= distThreshold) {
+          isBg[p] = 1;
+          queue[tail++] = p;
+        }
+      };
+
+      for (let x = 0; x < w; x++) {
+        tryEnqueue(x, 0);
+        tryEnqueue(x, h - 1);
+      }
+      for (let y = 0; y < h; y++) {
+        tryEnqueue(0, y);
+        tryEnqueue(w - 1, y);
+      }
+
+      while (head < tail) {
+        const p = queue[head++];
+        const x = p % w;
+        const y = (p - x) / w;
+        tryEnqueue(x + 1, y);
+        tryEnqueue(x - 1, y);
+        tryEnqueue(x, y + 1);
+        tryEnqueue(x, y - 1);
+      }
+
+      const smoothAlpha = new Float32Array(w * h);
+      let minX = w, minY = h, maxX = 0, maxY = 0;
+      let fgPixelCount = 0;
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          let sum = 0, cnt = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            const ny = y + dy;
+            if (ny < 0 || ny >= h) continue;
+            for (let dx = -1; dx <= 1; dx++) {
+              const nx = x + dx;
+              if (nx < 0 || nx >= w) continue;
+              sum += isBg[ny * w + nx] ? 0 : 1;
+              cnt++;
+            }
+          }
+          const a = sum / cnt;
+          smoothAlpha[y * w + x] = a;
+          if (a > 0.35) {
+            fgPixelCount++;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      if (fgPixelCount < (w * h * 0.04)) {
+        minX = Math.floor(w * 0.08);
+        minY = Math.floor(h * 0.06);
+        maxX = Math.floor(w * 0.92);
+        maxY = Math.floor(h * 0.94);
+        smoothAlpha.fill(1.0);
+        fgPixelCount = (maxX - minX) * (maxY - minY);
+      }
+
+      // Isolated Foreground Canvas
+      const fgCanvas = document.createElement('canvas');
+      fgCanvas.width = w;
+      fgCanvas.height = h;
+      const fgCtx = fgCanvas.getContext('2d');
+      const fgImg = fgCtx.createImageData(w, h);
+      for (let p = 0, i = 0; p < w * h; p++, i += 4) {
+        fgImg.data[i] = data[i];
+        fgImg.data[i + 1] = data[i + 1];
+        fgImg.data[i + 2] = data[i + 2];
+        fgImg.data[i + 3] = Math.round(smoothAlpha[p] * 255);
+      }
+      fgCtx.putImageData(fgImg, 0, 0);
+
+      // Step 3: Auto-Frame & Build High-Res Die-Cut Vinyl Sticker (`stickerBufferCanvas`)
+      const bboxW = Math.max(20, maxX - minX + 1);
+      const bboxH = Math.max(20, maxY - minY + 1);
+      const pad = 32 + state.stickerBorder * 1.4;
+      const availW = INSP_W - pad * 2;
+      const availH = INSP_H - pad * 2;
+      const scale = Math.min(availW / bboxW, availH / bboxH);
+
+      const drawW = bboxW * scale;
+      const drawH = bboxH * scale;
+      const drawX = (INSP_W - drawW) * 0.5;
+      const drawY = (INSP_H - drawH) * 0.5;
+
+      stickerBufCtx.clearRect(0, 0, INSP_W, INSP_H);
+
+      // Pure subject mask (without white sticker border) for accurate topographic mapping
+      const subjectOnlyCanvas = document.createElement('canvas');
+      subjectOnlyCanvas.width = INSP_W;
+      subjectOnlyCanvas.height = INSP_H;
+      const subjCtx = subjectOnlyCanvas.getContext('2d');
+      subjCtx.drawImage(fgCanvas, minX, minY, bboxW, bboxH, drawX, drawY, drawW, drawH);
+
+      // White vinyl die-cut border
+      const silCanvas = document.createElement('canvas');
+      silCanvas.width = INSP_W;
+      silCanvas.height = INSP_H;
+      const silCtx = silCanvas.getContext('2d');
+      silCtx.drawImage(subjectOnlyCanvas, 0, 0);
+      silCtx.globalCompositeOperation = 'source-in';
+      silCtx.fillStyle = '#ffffff';
+      silCtx.fillRect(0, 0, INSP_W, INSP_H);
+      silCtx.globalCompositeOperation = 'source-over';
+
+      const borderRadius = state.stickerBorder * 1.45;
+      if (borderRadius > 0.5) {
+        const steps = 28;
+        for (let s = 0; s < steps; s++) {
+          const ang = (s / steps) * Math.PI * 2;
+          stickerBufCtx.drawImage(silCanvas, Math.cos(ang) * borderRadius, Math.sin(ang) * borderRadius);
+        }
+        stickerBufCtx.drawImage(silCanvas, 0, 0);
+      }
+
+      stickerBufCtx.drawImage(subjectOnlyCanvas, 0, 0);
+
+      // Subtle glossy vinyl specular sheen
+      stickerBufCtx.save();
+      stickerBufCtx.globalCompositeOperation = 'source-atop';
+      const glossGrad = stickerBufCtx.createLinearGradient(0, 0, INSP_W * 0.85, INSP_H * 0.75);
+      glossGrad.addColorStop(0.0, 'rgba(255,255,255,0.22)');
+      glossGrad.addColorStop(0.32, 'rgba(255,255,255,0.06)');
+      glossGrad.addColorStop(0.36, 'rgba(255,255,255,0.0)');
+      glossGrad.addColorStop(1.0, 'rgba(255,255,255,0.0)');
+      stickerBufCtx.fillStyle = glossGrad;
+      stickerBufCtx.fillRect(0, 0, INSP_W, INSP_H);
+      stickerBufCtx.restore();
+
+      // Step 4: Project Segmented Subject into Plotter Field (`MAP_W` x `MAP_H`)
+      mapWorkCtx.clearRect(0, 0, MAP_W, MAP_H);
+      mapWorkCtx.drawImage(subjectOnlyCanvas, 0, 0, MAP_W, MAP_H);
+      const mapData = mapWorkCtx.getImageData(0, 0, MAP_W, MAP_H).data;
+
+      const rawLum = new Float32Array(MAP_W * MAP_H);
+      const subjectLumaSamples = [];
+
+      for (let i = 0, p = 0; i < mapData.length; i += 4, p++) {
+        const a = mapData[i + 3] / 255;
+        maskField[p] = a;
+        const lum = (0.299 * mapData[i] + 0.587 * mapData[i + 1] + 0.114 * mapData[i + 2]) / 255;
+        rawLum[p] = lum;
+        if (a > 0.35) {
+          subjectLumaSamples.push(lum);
+        }
+      }
+
+      // Adaptive Contrast Stretching (2%–98% percentile clipping)
+      let pLow = 0.04, pHigh = 0.96;
+      if (subjectLumaSamples.length > 30) {
+        subjectLumaSamples.sort((a, b) => a - b);
+        pLow = subjectLumaSamples[Math.floor(subjectLumaSamples.length * 0.02)];
+        pHigh = subjectLumaSamples[Math.floor(subjectLumaSamples.length * 0.98)];
+      }
+      const span = Math.max(0.12, pHigh - pLow);
+
+      const bins = new Array(24).fill(0);
+      let activeCount = 0;
+      let lumaSum = 0, lumaSqSum = 0;
+
+      for (let p = 0; p < MAP_W * MAP_H; p++) {
+        if (maskField[p] > 0.15) {
+          const stretched = Math.max(0, Math.min(1, (rawLum[p] - pLow) / span));
+          normLumaField[p] = stretched;
+
+          const binIdx = Math.min(23, Math.floor(stretched * 24));
+          bins[binIdx]++;
+          lumaSum += stretched;
+          lumaSqSum += stretched * stretched;
+          activeCount++;
+        } else {
+          normLumaField[p] = 0.78;
+        }
+      }
+
+      // Step 5: Compute Multi-Scale Sobel Gradients |∇I| & Signed Laplacian Curvature (ΔI)
+      // Distinguishes convex "Ups" (peaks), concave "Downs" (valleys), and flat "Plain Parts"
+      let plainPixels = 0;
+      let reliefPixels = 0;
+
+      for (let y = 0; y < MAP_H; y++) {
+        for (let x = 0; x < MAP_W; x++) {
+          const p = y * MAP_W + x;
+          if (maskField[p] < 0.25 || x === 0 || x === MAP_W - 1 || y === 0 || y === MAP_H - 1) {
+            gradMagField[p] = 0;
+            curvatureField[p] = 0;
+            plainPixels++;
+            continue;
+          }
+
+          const tl = normLumaField[(y - 1) * MAP_W + (x - 1)];
+          const tc = normLumaField[(y - 1) * MAP_W + x];
+          const tr = normLumaField[(y - 1) * MAP_W + (x + 1)];
+          const ml = normLumaField[y * MAP_W + (x - 1)];
+          const mc = normLumaField[p];
+          const mr = normLumaField[y * MAP_W + (x + 1)];
+          const bl = normLumaField[(y + 1) * MAP_W + (x - 1)];
+          const bc = normLumaField[(y + 1) * MAP_W + x];
+          const br = normLumaField[(y + 1) * MAP_W + (x + 1)];
+
+          const gx = (-tl + tr - 2 * ml + 2 * mr - bl + br) * 0.25;
+          const gy = (-tl - 2 * tc - tr + bl + 2 * bc + br) * 0.25;
+          const mag = Math.min(1, Math.hypot(gx, gy) * 2.4);
+          gradMagField[p] = mag;
+
+          // Local neighborhood average (3x3) vs center pixel => signed relief elevation
+          const localMean = (tl + tc + tr + ml + mc + mr + bl + bc + br) / 9;
+          // Positive = brighter than local surroundings ("Up" / convex peak)
+          // Negative = darker than local surroundings ("Down" / concave crease)
+          const diffOfGauss = Math.max(-1, Math.min(1, (mc - localMean) * 14.0));
+          // Blend signed curvature with global elevation relative to midtone (0.5)
+          const macroElevation = (mc - 0.5) * 1.15;
+          curvatureField[p] = Math.max(-1, Math.min(1, diffOfGauss * 0.62 + macroElevation * 0.38));
+
+          if (mag > 0.14 || Math.abs(diffOfGauss) > 0.22) {
+            reliefPixels++;
+          } else {
+            plainPixels++;
+          }
+        }
+      }
+
+      // Step 6: Render Topographic Relief Map (`reliefBufferCanvas`) & Pixel Density Map (`densityBufferCanvas`)
+      renderDiagnosticBuffers();
+
+      // Update Telemetry Metrics
+      const totalPts = Math.max(1, plainPixels + reliefPixels);
+      const plainPct = Math.round((plainPixels / totalPts) * 100);
+      const reliefPct = 100 - plainPct;
+      const meanLuma = activeCount > 0 ? lumaSum / activeCount : 0.5;
+      const meanInkDensity = +(1 - meanLuma).toFixed(2);
+      const stdDev = activeCount > 0 ? Math.sqrt(Math.max(0, lumaSqSum / activeCount - meanLuma * meanLuma)) : 0.28;
+      const contrastScore = Math.min(99, Math.max(52, Math.round(stdDev * 290)));
+      const maxBin = Math.max(1, ...bins);
+
+      state.metrics = {
+        plainPct,
+        reliefPct,
+        densityMean: meanInkDensity,
+        contrastPct: contrastScore,
+        histogram: bins.map(v => v / maxBin)
+      };
+
+      updateInspectorCard();
+    }
+
+    /**
+     * Generates the visual diagnostic maps for the Topographic Surface Inspector:
+     * - Ups & Downs Relief Map: Warm Gold (#e2b857) for convex peaks/ups, Indigo (#4f46e5) for concave valleys/downs, Slate for plain parts
+     * - Pixel Density Field: Area-integrated ink density + Sobel contour lines
+     */
+    function renderDiagnosticBuffers() {
+      const tmpW = MAP_W;
+      const tmpH = MAP_H;
+
+      // 1. Relief Map ImageData
+      const rCanvas = document.createElement('canvas');
+      rCanvas.width = tmpW;
+      rCanvas.height = tmpH;
+      const rCtx = rCanvas.getContext('2d');
+      const rImg = rCtx.createImageData(tmpW, tmpH);
+
+      // 2. Density Map ImageData
+      const dCanvas = document.createElement('canvas');
+      dCanvas.width = tmpW;
+      dCanvas.height = tmpH;
+      const dCtx = dCanvas.getContext('2d');
+      const dImg = dCtx.createImageData(tmpW, tmpH);
+
+      for (let p = 0, i = 0; p < tmpW * tmpH; p++, i += 4) {
+        const a = maskField[p];
+        if (a < 0.12) {
+          rImg.data[i + 3] = 0;
+          dImg.data[i + 3] = 0;
+          continue;
+        }
+
+        const curv = curvatureField[p]; // -1 (valley/down) .. +1 (peak/up)
+        const grad = gradMagField[p]; // 0 (plain) .. 1 (steep slope)
+        const lum = normLumaField[p];
+
+        // Relief coloring: Slate base -> Gold for Ups (+curv) -> Indigo for Downs (-curv) + contour lines
+        let rr = 58, rg = 66, rb = 82; // Neutral slate for plain parts
+        if (curv > 0) {
+          const t = Math.min(1, curv * 1.25);
+          rr = Math.round(58 + (234 - 58) * t);
+          rg = Math.round(66 + (188 - 66) * t);
+          rb = Math.round(82 + (78 - 82) * t);
+        } else {
+          const t = Math.min(1, -curv * 1.25);
+          rr = Math.round(58 + (55 - 58) * t);
+          rg = Math.round(66 + (48 - 66) * t);
+          rb = Math.round(82 + (178 - 82) * t);
+        }
+
+        // Highlight steep Sobel ridges
+        const ridgeBoost = Math.round(grad * 55);
+        rImg.data[i] = Math.min(255, rr + ridgeBoost);
+        rImg.data[i + 1] = Math.min(255, rg + ridgeBoost);
+        rImg.data[i + 2] = Math.min(255, rb + Math.round(ridgeBoost * 0.6));
+        rImg.data[i + 3] = Math.round(a * 255);
+
+        // Pixel Density Field (high density = rich warm amber/white ink signal, low density = deep charcoal)
+        const density = Math.min(1, (1 - lum) * 0.78 + grad * 0.35);
+        dImg.data[i] = Math.round(22 + density * 224);
+        dImg.data[i + 1] = Math.round(26 + density * 184);
+        dImg.data[i + 2] = Math.round(34 + density * 105);
+        dImg.data[i + 3] = Math.round(a * 255);
+      }
+
+      rCtx.putImageData(rImg, 0, 0);
+      dCtx.putImageData(dImg, 0, 0);
+
+      reliefBufCtx.clearRect(0, 0, INSP_W, INSP_H);
+      reliefBufCtx.drawImage(rCanvas, 0, 0, INSP_W, INSP_H);
+
+      densityBufCtx.clearRect(0, 0, INSP_W, INSP_H);
+      densityBufCtx.drawImage(dCanvas, 0, 0, INSP_W, INSP_H);
+    }
+
+    /**
+     * Updates the Topographic Inspector Canvas, Telemetry Numbers, and Histogram
+     */
+    function updateInspectorCard() {
+      document.getElementById('metricPlainPct').textContent = `${state.metrics.plainPct}%`;
+      document.getElementById('metricReliefPct').textContent = `${state.metrics.reliefPct}%`;
+      document.getElementById('metricDensityMean').textContent = state.metrics.densityMean.toFixed(2);
+      document.getElementById('metricContrast').textContent = `${state.metrics.contrastPct}%`;
+      document.getElementById('stickerSubjectLabel').textContent = state.subjectTitle;
+
+      inspCtx.clearRect(0, 0, INSP_W, INSP_H);
+      const legend = document.getElementById('mapLegendBadge');
+
+      if (state.inspectorMode === 'relief') {
+        inspCtx.drawImage(reliefBufferCanvas, 0, 0);
+        legend.classList.remove('hidden');
+      } else if (state.inspectorMode === 'density') {
+        inspCtx.drawImage(densityBufferCanvas, 0, 0);
+        legend.classList.add('hidden');
+      } else {
+        inspCtx.drawImage(stickerBufferCanvas, 0, 0);
+        legend.classList.add('hidden');
+      }
+
+      // Draw Histogram
+      const hw = histogramCanvas.width;
+      const hh = histogramCanvas.height;
+      histCtx.clearRect(0, 0, hw, hh);
+      const barW = hw / state.metrics.histogram.length;
+      state.metrics.histogram.forEach((val, idx) => {
+        const barH = Math.max(2, val * (hh - 4));
+        const isValley = idx < 8;
+        const isPeak = idx > 16;
+        histCtx.fillStyle = isValley ? '#818cf8' : isPeak ? '#e2b857' : '#94a3b8';
+        histCtx.fillRect(idx * barW + 1, hh - barH - 1, Math.max(1, barW - 2), barH);
+      });
+    }
+
+    /**
+     * AREA-INTEGRATED CELL TOPOGRAPHY SAMPLER:
+     * Integrates pixel density, Sobel gradient magnitude, signed curvature (Ups & Downs),
+     * and foreground alpha over the crescent cell's exact rectangular footprint [u0..u1, v0..v1].
+     */
+    function sampleCellTopography(u0, u1, v0, v1) {
+      const xStart = Math.max(0, Math.floor(u0 * MAP_W));
+      const xEnd = Math.min(MAP_W - 1, Math.ceil(u1 * MAP_W));
+      const yStart = Math.max(0, Math.floor(v0 * MAP_H));
+      const yEnd = Math.min(MAP_H - 1, Math.ceil(v1 * MAP_H));
+
+      let sumLuma = 0;
+      let sumAlpha = 0;
+      let sumGrad = 0;
+      let sumCurv = 0;
+      let count = 0;
+
+      for (let y = yStart; y <= yEnd; y++) {
+        const rowOffset = y * MAP_W;
+        for (let x = xStart; x <= xEnd; x++) {
+          const p = rowOffset + x;
+          sumLuma += normLumaField[p];
+          sumAlpha += maskField[p];
+          sumGrad += gradMagField[p];
+          sumCurv += curvatureField[p];
+          count++;
+        }
+      }
+
+      if (count === 0) {
+        return { luma: 0.78, alpha: 0, grad: 0, curv: 0 };
+      }
+
+      return {
+        luma: sumLuma / count,
+        alpha: sumAlpha / count,
+        grad: sumGrad / count,
+        curv: sumCurv / count
+      };
+    }
+
+    /**
+     * STAGE 3 GEOMETRY ENGINE:
+     * Generates vertical columns of stacked upward-curving crescent moons (`∩`)
+     * driven by area-integrated pixel density + Sobel ridges + 3D relief inflection.
+     */
+    function buildCrescentGrid() {
+      const W = state.paperWidth;
+      const H = state.paperHeight;
+
+      const marginX = Math.round(W * 0.085);
+      const marginY = Math.round(H * 0.072);
+      const plotX = marginX;
+      const plotY = marginY;
+      const plotW = W - marginX * 2;
+      const plotH = H - marginY * 2;
+
+      const cols = state.cols;
+      const rows = state.rows;
+      const colW = plotW / cols;
+      const rowH = plotH / rows;
+      const baseArchDepth = colW * 0.45 * state.arch;
+      const edgeWeight = state.edgeBoost / 100;
+
+      const list = [];
+      let totalPathUnits = 0;
+
+      for (let c = 0; c < cols; c++) {
+        const xLeft = plotX + c * colW;
+        const xRight = xLeft + colW;
+        const xMid = (xLeft + xRight) * 0.5;
+        const u0 = c / cols;
+        const u1 = (c + 1) / cols;
+
+        for (let r = 0; r < rows; r++) {
+          const yCenter = plotY + (r + 0.5) * rowH;
+          const v0 = r / rows;
+          const v1 = (r + 1) / rows;
+
+          const cell = sampleCellTopography(u0, u1, v0, v1);
+
+          if (state.fieldMode === 'silhouette' && cell.alpha < 0.22) {
+            continue;
+          }
+
+          // Contrast-adjusted luminance + Sobel ridge sharpness enhancement
+          const contrastedLuma = Math.max(0, Math.min(1, 0.5 + (cell.luma - 0.5) * state.contrast));
+          const baseDarkness = 1 - contrastedLuma;
+
+          // Steep slopes & creases ("downs") deepen ink slightly while convex highlights ("ups") stay crisp
+          const valleyReinforce = cell.curv < 0 ? (-cell.curv * 0.14 * edgeWeight) : (-cell.curv * 0.06 * edgeWeight);
+          const ridgeCrisp = cell.grad * 0.18 * edgeWeight * (baseDarkness > 0.35 ? 1 : -0.45);
+          const effectiveDarkness = Math.max(0, Math.min(1, baseDarkness + valleyReinforce + ridgeCrisp));
+
+          // Inside subject: full optical dynamic range from hairline highlights (0.13) to velvet shadow (0.97)
+          // Outside subject (Plain Field): rhythmic uniform medium-light crescents (0.33)
+          const outerFieldRatio = 0.33;
+          const subjectRatio = 0.13 + Math.pow(effectiveDarkness, 0.90) * 0.84;
+          const finalRatio = outerFieldRatio * (1 - cell.alpha) + subjectRatio * cell.alpha;
+
+          // Topographic 3D Relief Inflection:
+          // Convex "Ups" (+curv) subtly lift/arch the crescent dome; concave "Downs" (-curv) subtly dip it
+          const reliefShiftY = -cell.curv * rowH * 0.42 * state.reliefInflection * cell.alpha;
+          const localArch = baseArchDepth * (1 + cell.curv * 0.24 * state.reliefInflection * cell.alpha);
+
+          const thickness = rowH * finalRatio;
+          const outerBaseY = (yCenter + reliefShiftY) - thickness * 0.35 + localArch * 0.35;
+          const outerCtrlY = outerBaseY - localArch * 1.15;
+          const innerBaseY = outerBaseY + thickness * 0.82;
+          const innerCtrlY = outerCtrlY + thickness * 1.06;
+
+          list.push({
+            col: c,
+            row: r,
+            xLeft,
+            xRight,
+            xMid,
+            yCenter: yCenter + reliefShiftY,
+            outerBaseY,
+            outerCtrlY,
+            innerBaseY,
+            innerCtrlY
+          });
+
+          // Estimate physical pen stroke length (2 quadratic arcs per crescent)
+          totalPathUnits += colW * 2.35;
+        }
+      }
+
+      state.crescents = list;
+      state.totalCrescents = list.length;
+      // Convert virtual canvas units to realistic A3 print meters (~18–38 meters of ink)
+      state.totalInkMeters = (totalPathUnits / Math.max(1, W)) * 0.42;
+    }
+
+    /**
+     * Renders the archival cotton paper, optional underlay map, vertical column threads,
+     * plotted crescent arcs, and animated AxiDraw CNC pen plotter gantry.
+     */
+    function renderPlotterScene() {
+      const W = state.paperWidth;
+      const H = state.paperHeight;
+      const preset = PRESETS[state.preset];
+
+      ctx.save();
+      ctx.scale(state.dpr, state.dpr);
+
+      // 1. Warm Archival Paper Sheet
+      ctx.fillStyle = preset.paper;
+      ctx.fillRect(0, 0, W, H);
+
+      const pattern = ctx.createPattern(grainCanvas, 'repeat');
+      if (pattern) {
+        ctx.fillStyle = pattern;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      const marginX = Math.round(W * 0.085);
+      const marginY = Math.round(H * 0.072);
+      const plotX = marginX;
+      const plotY = marginY;
+      const plotW = W - marginX * 2;
+      const plotH = H - marginY * 2;
+
+      // 2. Optional Topographic Underlay Peek
+      if (state.peekSource) {
+        ctx.save();
+        ctx.globalAlpha = 0.32;
+        const activeUnderlay =
+          state.inspectorMode === 'relief' ? reliefBufferCanvas :
+          state.inspectorMode === 'density' ? densityBufferCanvas :
+          stickerBufferCanvas;
+        ctx.drawImage(activeUnderlay, plotX, plotY, plotW, plotH);
+        ctx.restore();
+      }
+
+      // 3. Clip to Rectangular Artwork Field
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(plotX, plotY, plotW, plotH);
+      ctx.clip();
+
+      // Subtle vertical column separator threads
+      if (state.fieldMode === 'continuous') {
+        ctx.strokeStyle = preset.ink;
+        ctx.globalAlpha = 0.19;
+        ctx.lineWidth = 0.85;
+        const colW = plotW / state.cols;
+        for (let c = 0; c <= state.cols; c++) {
+          const cx = plotX + c * colW;
+          ctx.beginPath();
+          ctx.moveTo(cx, plotY);
+          ctx.lineTo(cx, plotY + plotH);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1.0;
+      }
+
+      // 4. Draw Plotted Upward-Curving Crescent Arcs (`∩`)
+      ctx.fillStyle = preset.ink;
+      const limit = Math.min(state.currentIndex, state.totalCrescents);
+
+      ctx.beginPath();
+      for (let i = 0; i < limit; i++) {
+        const m = state.crescents[i];
+        const xl = m.xLeft + 0.38;
+        const xr = m.xRight - 0.38;
+
+        ctx.moveTo(xl, m.outerBaseY);
+        ctx.quadraticCurveTo(m.xMid, m.outerCtrlY, xr, m.outerBaseY);
+        ctx.lineTo(xr, m.innerBaseY);
+        ctx.quadraticCurveTo(m.xMid, m.innerCtrlY, xl, m.innerBaseY);
+        ctx.closePath();
+      }
+      ctx.fill();
+
+      ctx.restore(); // end plot clip
+
+      // 5. Crisp Artwork Border Frame
+      ctx.strokeStyle = preset.ink;
+      ctx.lineWidth = 1.25;
+      ctx.globalAlpha = 0.85;
+      ctx.strokeRect(plotX, plotY, plotW, plotH);
+      ctx.globalAlpha = 1.0;
+
+      // 6. AxiDraw Pen Plotter Brushed-Aluminum Gantry & Technical Nib
+      if (state.showGantry && limit > 0 && limit < state.totalCrescents) {
+        const active = state.crescents[limit - 1];
+        const prev = limit > 1 ? state.crescents[limit - 2] : active;
+        const isColumnJump = active.col !== prev.col;
+        const penX = active.xMid;
+        const penY = active.yCenter;
+
+        ctx.save();
+        // Horizontal rail shadow
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+        ctx.fillRect(0, penY - 6, W, 16);
+
+        // Brushed aluminum rail body
+        const railGrad = ctx.createLinearGradient(0, penY - 8, 0, penY + 8);
+        railGrad.addColorStop(0, '#d4d4d8');
+        railGrad.addColorStop(0.5, '#f4f4f5');
+        railGrad.addColorStop(1, '#a1a1aa');
+        ctx.fillStyle = railGrad;
+        ctx.fillRect(0, penY - 7, W, 14);
+
+        ctx.strokeStyle = 'rgba(24, 24, 27, 0.45)';
+        ctx.lineWidth = 0.9;
+        ctx.strokeRect(-1, penY - 7, W + 2, 14);
+
+        // Carriage block shadow (lifts slightly during column jump)
+        const liftOffset = isColumnJump ? 8 : 4;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+        ctx.beginPath();
+        ctx.arc(penX + liftOffset, penY + liftOffset + 1, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Matte black CNC carriage housing
+        ctx.fillStyle = '#18181b';
+        ctx.strokeStyle = preset.gantry;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(penX, penY - (isColumnJump ? 2.5 : 0), 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Precision technical pen nib
+        ctx.fillStyle = isColumnJump ? '#38bdf8' : preset.gantry;
+        ctx.beginPath();
+        ctx.arc(penX, penY - (isColumnJump ? 2.5 : 0), 3.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore();
+      updatePlotterTelemetry();
+    }
+
+    function updatePlotterTelemetry() {
+      const coordsEl = document.getElementById('telemetryCoords');
+      const pathEl = document.getElementById('telemetryPathLen');
+      const pctEl = document.getElementById('telemetryPercent');
+
+      if (state.totalCrescents === 0) return;
+
+      const idx = Math.min(state.currentIndex, state.totalCrescents);
+      const frac = idx / state.totalCrescents;
+      const pct = Math.round(frac * 100);
+      const metersDrawn = (state.totalInkMeters * frac).toFixed(1);
+
+      pctEl.textContent = `${pct}%`;
+      pathEl.textContent = `${metersDrawn}m ink`;
+
+      if (idx > 0 && idx <= state.totalCrescents) {
+        const cell = state.crescents[idx - 1];
+        coordsEl.textContent = `C${String(cell.col + 1).padStart(2, '0')}/R${String(cell.row + 1).padStart(3, '0')}`;
+      } else {
+        coordsEl.textContent = 'C01/R001';
+      }
+    }
+
+    function syncPlayPauseButton() {
+      const iconPlay = document.getElementById('iconPlay');
+      const iconPause = document.getElementById('iconPause');
+      const lbl = document.getElementById('lblPlayPause');
+
+      if (state.isPlaying && state.currentIndex < state.totalCrescents) {
+        iconPlay.classList.add('hidden');
+        iconPause.classList.remove('hidden');
+        lbl.textContent = 'Pause';
+      } else {
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+        lbl.textContent = state.currentIndex >= state.totalCrescents ? 'Plot Again' : 'Resume';
+      }
+    }
+
+    /**
+     * Full 3-Stage Pipeline Execution:
+     * Stage 1 (Relief & Pixel Density Analysis) -> Stage 2 (Subject Mask & Sticker) -> Stage 3 (Starts Crescent Plotter)
+     */
+    function runFullPipeline(withVisualDelay = true) {
+      const overlay = document.getElementById('analysisOverlay');
+      const badge = document.getElementById('stickerStatusBadge');
+      const stepTitle = document.getElementById('analysisStepTitle');
+      const stepSub = document.getElementById('analysisStepSub');
+
+      state.isPlaying = false;
+      state.currentIndex = 0;
+      renderPlotterScene();
+
+      rawCtx.clearRect(0, 0, ANALYSIS_W, ANALYSIS_H);
+      if (state.subjectType === 'uploaded' && state.uploadedImg) {
+        const img = state.uploadedImg;
+        const imgRatio = img.width / img.height;
+        const targetRatio = ANALYSIS_W / ANALYSIS_H;
+        let dw, dh, ox, oy;
+        if (imgRatio > targetRatio) {
+          dh = ANALYSIS_H;
+          dw = ANALYSIS_H * imgRatio;
+          ox = (ANALYSIS_W - dw) * 0.5;
+          oy = 0;
+        } else {
+          dw = ANALYSIS_W;
+          dh = ANALYSIS_W / imgRatio;
+          ox = 0;
+          oy = (ANALYSIS_H - dh) * 0.5;
+        }
+        rawCtx.drawImage(img, ox, oy, dw, dh);
+      } else if (state.subjectType === 'profile') {
+        drawBuiltInProfile(rawCtx, ANALYSIS_W, ANALYSIS_H);
+      } else if (state.subjectType === 'rose') {
+        drawBuiltInRose(rawCtx, ANALYSIS_W, ANALYSIS_H);
+      } else {
+        drawBuiltInWoman(rawCtx, ANALYSIS_W, ANALYSIS_H);
+      }
+
+      if (!withVisualDelay) {
+        analyzeTopographyAndBuildMaps();
+        buildCrescentGrid();
+        setPipelineStage(3);
+        state.isPlaying = true;
+        syncPlayPauseButton();
+        return;
+      }
+
+      setPipelineStage(1);
+      badge.textContent = 'Analyzing...';
+      badge.className = 'text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#e2b857]/20 text-[#f3d382] border border-[#e2b857]/30 shrink-0';
+      stepTitle.textContent = '01. Mapping Ups, Downs & Plain Parts...';
+      stepSub.textContent = 'Sobel gradients, Laplacian & percentile stretch';
+      overlay.classList.remove('hidden');
+
+      setTimeout(() => {
+        setPipelineStage(2);
+        stepTitle.textContent = '02. Building Sticker & Density Grid...';
+        stepSub.textContent = 'Segmenting foreground & integrating cell density';
+        analyzeTopographyAndBuildMaps();
+
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          badge.textContent = 'Mapped';
+          badge.className = 'text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0';
+
+          setPipelineStage(3);
+          buildCrescentGrid();
+          state.currentIndex = 0;
+          state.isPlaying = true;
+          syncPlayPauseButton();
+        }, 260);
+      }, 260);
+    }
+
+    function resizePlotterCanvas() {
+      const isSplit = state.viewMode === 'split' && window.innerWidth >= 768;
+      const availW = (isSplit ? stageWrapper.clientWidth - 365 : stageWrapper.clientWidth) - 24;
+      const availH = stageWrapper.clientHeight - 16;
+
+      const aspect = 1 / 1.38;
+      let targetH = Math.min(Math.max(availH, 380), 730);
+      let targetW = targetH * aspect;
+
+      if (targetW > availW) {
+        targetW = Math.max(250, availW);
+        targetH = targetW / aspect;
+      }
+
+      state.paperWidth = Math.floor(targetW);
+      state.paperHeight = Math.floor(targetH);
+      state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      plotterCanvas.width = Math.floor(state.paperWidth * state.dpr);
+      plotterCanvas.height = Math.floor(state.paperHeight * state.dpr);
+      plotterCanvas.style.width = `${state.paperWidth}px`;
+      plotterCanvas.style.height = `${state.paperHeight}px`;
+
+      const ratio = state.totalCrescents > 0 ? state.currentIndex / state.totalCrescents : 0;
+      buildCrescentGrid();
+      state.currentIndex = Math.round(ratio * state.totalCrescents);
+      renderPlotterScene();
+    }
+
+    function animationLoop() {
+      if (state.isPlaying && state.currentIndex < state.totalCrescents) {
+        const step = Math.max(1, Math.round(state.speed * 1.65));
+        state.currentIndex = Math.min(state.totalCrescents, state.currentIndex + step);
+        renderPlotterScene();
+
+        if (state.currentIndex >= state.totalCrescents) {
+          state.isPlaying = false;
+          syncPlayPauseButton();
+        }
+      }
+      requestAnimationFrame(animationLoop);
+    }
+
+    function regenerateGridOnly() {
+      const wasComplete = state.currentIndex >= state.totalCrescents;
+      buildCrescentGrid();
+      if (wasComplete) {
+        state.currentIndex = state.totalCrescents;
+      } else {
+        state.currentIndex = Math.min(state.currentIndex, state.totalCrescents);
+      }
+      renderPlotterScene();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastMessage');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.add('opacity-0'), 2600);
+    }
+
+    function handleImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          state.uploadedImg = img;
+          state.subjectType = 'uploaded';
+          const cleanName = file.name.replace(/\.[^/.]+$/, '');
+          state.subjectTitle = cleanName.length > 20 ? cleanName.slice(0, 18) + '…' : cleanName;
+
+          document.querySelectorAll('.sample-btn').forEach(b => {
+            b.classList.remove('bg-zinc-800', 'text-white', 'border-[#e2b857]/80');
+            b.classList.add('bg-[#0d0f12]', 'text-zinc-300', 'border-zinc-800');
+          });
+
+          runFullPipeline(true);
+          showToast('Surface relief & pixel density analyzed → Plotting!');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function exportStickerPNG() {
+      const url = stickerBufferCanvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `die-cut-sticker-${state.subjectTitle.toLowerCase().replace(/\s+/g, '-')}.png`;
+      a.click();
+      showToast('Die-cut sticker PNG downloaded!');
+    }
+
+    function exportPlotterPNG() {
+      const prev = state.currentIndex;
+      state.currentIndex = state.totalCrescents;
+      renderPlotterScene();
+
+      const url = plotterCanvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `new-moons-plotter-${state.cols}x${state.rows}.png`;
+      a.click();
+
+      state.currentIndex = prev;
+      renderPlotterScene();
+      showToast('Plotter PNG downloaded!');
+    }
+
+    function exportVectorSVG() {
+      const preset = PRESETS[state.preset];
+      const W = 1000;
+      const H = 1380;
+      const marginX = Math.round(W * 0.085);
+      const marginY = Math.round(H * 0.072);
+      const plotX = marginX;
+      const plotY = marginY;
+      const plotW = W - marginX * 2;
+      const plotH = H - marginY * 2;
+
+      const cols = state.cols;
+      const rows = state.rows;
+      const colW = plotW / cols;
+      const rowH = plotH / rows;
+      const baseArchDepth = colW * 0.45 * state.arch;
+      const edgeWeight = state.edgeBoost / 100;
+
+      const paths = [];
+      for (let c = 0; c < cols; c++) {
+        const xLeft = plotX + c * colW;
+        const xRight = xLeft + colW;
+        const xMid = (xLeft + xRight) * 0.5;
+        const u0 = c / cols;
+        const u1 = (c + 1) / cols;
+
+        for (let r = 0; r < rows; r++) {
+          const yCenter = plotY + (r + 0.5) * rowH;
+          const v0 = r / rows;
+          const v1 = (r + 1) / rows;
+
+          const cell = sampleCellTopography(u0, u1, v0, v1);
+          if (state.fieldMode === 'silhouette' && cell.alpha < 0.22) continue;
+
+          const contrastedLuma = Math.max(0, Math.min(1, 0.5 + (cell.luma - 0.5) * state.contrast));
+          const baseDarkness = 1 - contrastedLuma;
+          const valleyReinforce = cell.curv < 0 ? (-cell.curv * 0.14 * edgeWeight) : (-cell.curv * 0.06 * edgeWeight);
+          const ridgeCrisp = cell.grad * 0.18 * edgeWeight * (baseDarkness > 0.35 ? 1 : -0.45);
+          const effectiveDarkness = Math.max(0, Math.min(1, baseDarkness + valleyReinforce + ridgeCrisp));
+
+          const outerFieldRatio = 0.33;
+          const subjectRatio = 0.13 + Math.pow(effectiveDarkness, 0.90) * 0.84;
+          const finalRatio = outerFieldRatio * (1 - cell.alpha) + subjectRatio * cell.alpha;
+
+          const reliefShiftY = -cell.curv * rowH * 0.42 * state.reliefInflection * cell.alpha;
+          const localArch = baseArchDepth * (1 + cell.curv * 0.24 * state.reliefInflection * cell.alpha);
+
+          const thickness = rowH * finalRatio;
+          const outerBaseY = (yCenter + reliefShiftY) - thickness * 0.35 + localArch * 0.35;
+          const outerCtrlY = outerBaseY - localArch * 1.15;
+          const innerBaseY = outerBaseY + thickness * 0.82;
+          const innerCtrlY = outerCtrlY + thickness * 1.06;
+
+          const xl = (xLeft + 0.65).toFixed(2);
+          const xr = (xRight - 0.65).toFixed(2);
+          const xm = xMid.toFixed(2);
+
+          paths.push(
+            `M${xl},${outerBaseY.toFixed(2)} Q${xm},${outerCtrlY.toFixed(2)} ${xr},${outerBaseY.toFixed(2)} ` +
+            `L${xr},${innerBaseY.toFixed(2)} Q${xm},${innerCtrlY.toFixed(2)} ${xl},${innerBaseY.toFixed(2)} Z`
+          );
+        }
+      }
+
+      const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+  <rect width="${W}" height="${H}" fill="${preset.paper}" />
+  <rect x="${plotX}" y="${plotY}" width="${plotW}" height="${plotH}" fill="none" stroke="${preset.ink}" stroke-width="2" />
+  <path d="${paths.join(' ')}" fill="${preset.ink}" />
+</svg>`;
+
+      const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `new-moons-topographic-${cols}x${rows}.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Plotter Vector SVG downloaded!');
+    }
+
+    function bindEvents() {
+      window.addEventListener('resize', resizePlotterCanvas);
+
+      // Drag-and-drop image upload
+      const dropZone = document.getElementById('dropZoneMain');
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drag-active');
+      });
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('drag-active');
+      });
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-active');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleImageFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      document.getElementById('photoUploadInput').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleImageFile(e.target.files[0]);
+        }
+      });
+
+      // Built-in Sample Subjects
+      document.querySelectorAll('.sample-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sample = btn.getAttribute('data-sample');
+          state.subjectType = sample;
+          state.subjectTitle =
+            sample === 'woman' ? 'Classical Woman' :
+            sample === 'profile' ? 'Sculpted Profile' : 'Botanical Rose';
+
+          document.querySelectorAll('.sample-btn').forEach(b => {
+            b.classList.remove('bg-zinc-800', 'text-white', 'border-[#e2b857]/80');
+            b.classList.add('bg-[#0d0f12]', 'text-zinc-300', 'border-zinc-800');
+          });
+          btn.classList.remove('bg-[#0d0f12]', 'text-zinc-300', 'border-zinc-800');
+          btn.classList.add('bg-zinc-800', 'text-white', 'border-[#e2b857]/80');
+
+          runFullPipeline(true);
+        });
+      });
+
+      // Inspector Map Mode Switcher (Sticker / Ups & Downs / Pixel Density)
+      document.querySelectorAll('.map-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.inspectorMode = btn.getAttribute('data-mapmode');
+          document.querySelectorAll('.map-mode-btn').forEach(b => {
+            b.classList.remove('bg-[#e2b857]', 'text-zinc-950', 'font-semibold');
+            b.classList.add('text-zinc-400');
+          });
+          btn.classList.remove('text-zinc-400');
+          btn.classList.add('bg-[#e2b857]', 'text-zinc-950', 'font-semibold');
+
+          updateInspectorCard();
+          if (state.peekSource) renderPlotterScene();
+        });
+      });
+
+      // Workspace View Mode Switcher
+      document.querySelectorAll('.view-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.viewMode = btn.getAttribute('data-view');
+          document.querySelectorAll('.view-mode-btn').forEach(b => {
+            b.classList.remove('bg-[#e2b857]', 'text-zinc-950', 'font-semibold');
+            b.classList.add('text-zinc-300');
+          });
+          btn.classList.remove('text-zinc-300');
+          btn.classList.add('bg-[#e2b857]', 'text-zinc-950', 'font-semibold');
+
+          if (state.viewMode === 'split') {
+            stickerStageCard.classList.remove('hidden', 'max-w-[430px]');
+            stickerStageCard.classList.add('max-w-[305px]', 'sm:max-w-[330px]');
+            plotterStageWrapper.classList.remove('hidden');
+          } else if (state.viewMode === 'plotter') {
+            stickerStageCard.classList.add('hidden');
+            plotterStageWrapper.classList.remove('hidden');
+          } else {
+            stickerStageCard.classList.remove('hidden', 'max-w-[305px]', 'sm:max-w-[330px]');
+            stickerStageCard.classList.add('max-w-[430px]');
+            plotterStageWrapper.classList.add('hidden');
+          }
+          resizePlotterCanvas();
+        });
+      });
+
+      // Transport Controls
+      document.getElementById('btnPlayPause').addEventListener('click', () => {
+        if (state.currentIndex >= state.totalCrescents) {
+          state.currentIndex = 0;
+          state.isPlaying = true;
+        } else {
+          state.isPlaying = !state.isPlaying;
+        }
+        syncPlayPauseButton();
+        renderPlotterScene();
+      });
+
+      document.getElementById('btnRestart').addEventListener('click', () => {
+        runFullPipeline(true);
+      });
+
+      document.getElementById('btnInstant').addEventListener('click', () => {
+        state.currentIndex = state.totalCrescents;
+        state.isPlaying = false;
+        syncPlayPauseButton();
+        renderPlotterScene();
+      });
+
+      // Distance / Squint Preview Toggle
+      document.getElementById('btnOpticalBlur').addEventListener('click', () => {
+        state.opticalBlur = !state.opticalBlur;
+        paperContainer.classList.toggle('optical-distance-blur', state.opticalBlur);
+        document.getElementById('lblOpticalBlur').textContent =
+          `Squint / Distance: ${state.opticalBlur ? 'On' : 'Off'}`;
+      });
+
+      // Underlay Map Toggle
+      document.getElementById('btnPeekSource').addEventListener('click', () => {
+        state.peekSource = !state.peekSource;
+        document.getElementById('lblPeekSource').textContent =
+          `Underlay Map: ${state.peekSource ? 'On' : 'Off'}`;
+        renderPlotterScene();
+      });
+
+      // Topographic & Segmentation Sliders
+      document.getElementById('sliderReliefInflection').addEventListener('input', (e) => {
+        state.reliefInflection = parseFloat(e.target.value);
+        document.getElementById('valReliefInflection').textContent = `${state.reliefInflection.toFixed(2)}×`;
+        regenerateGridOnly();
+      });
+
+      document.getElementById('sliderEdgeBoost').addEventListener('input', (e) => {
+        state.edgeBoost = parseInt(e.target.value, 10);
+        document.getElementById('valEdgeBoost').textContent = `${state.edgeBoost}%`;
+        regenerateGridOnly();
+      });
+
+      document.getElementById('sliderBgSensitivity').addEventListener('input', (e) => {
+        state.bgSensitivity = parseInt(e.target.value, 10);
+        document.getElementById('valBgSensitivity').textContent = `${state.bgSensitivity}%`;
+        analyzeTopographyAndBuildMaps();
+        regenerateGridOnly();
+      });
+
+      document.getElementById('sliderStickerBorder').addEventListener('input', (e) => {
+        state.stickerBorder = parseInt(e.target.value, 10);
+        document.getElementById('valStickerBorder').textContent = `${state.stickerBorder} px`;
+        analyzeTopographyAndBuildMaps();
+      });
+
+      document.getElementById('btnReanalyze').addEventListener('click', () => {
+        runFullPipeline(true);
+      });
+
+      // Crescent Grid Sliders
+      document.getElementById('sliderCols').addEventListener('input', (e) => {
+        state.cols = parseInt(e.target.value, 10);
+        document.getElementById('valCols').textContent = state.cols;
+        regenerateGridOnly();
+      });
+
+      document.getElementById('sliderRows').addEventListener('input', (e) => {
+        state.rows = parseInt(e.target.value, 10);
+        document.getElementById('valRows').textContent = state.rows;
+        regenerateGridOnly();
+      });
+
+      document.getElementById('sliderContrast').addEventListener('input', (e) => {
+        state.contrast = parseFloat(e.target.value);
+        document.getElementById('valContrast').textContent = state.contrast.toFixed(2);
+        regenerateGridOnly();
+      });
+
+      document.getElementById('sliderArch').addEventListener('input', (e) => {
+        state.arch = parseFloat(e.target.value);
+        document.getElementById('valArch').textContent = `${state.arch.toFixed(2)}×`;
+        regenerateGridOnly();
+      });
+
+      // Outer Plain Field Toggle
+      const btnCont = document.getElementById('btnFieldContinuous');
+      const btnSil = document.getElementById('btnFieldSilhouette');
+      btnCont.addEventListener('click', () => {
+        state.fieldMode = 'continuous';
+        btnCont.className = 'px-2.5 py-1 rounded-md bg-zinc-700 text-white font-medium transition';
+        btnSil.className = 'px-2.5 py-1 rounded-md text-zinc-400 hover:text-zinc-200 transition';
+        regenerateGridOnly();
+      });
+      btnSil.addEventListener('click', () => {
+        state.fieldMode = 'silhouette';
+        btnSil.className = 'px-2.5 py-1 rounded-md bg-zinc-700 text-white font-medium transition';
+        btnCont.className = 'px-2.5 py-1 rounded-md text-zinc-400 hover:text-zinc-200 transition';
+        regenerateGridOnly();
+      });
+
+      document.getElementById('btnResetParams').addEventListener('click', () => {
+        state.cols = DEFAULTS.cols;
+        state.rows = DEFAULTS.rows;
+        state.contrast = DEFAULTS.contrast;
+        state.arch = DEFAULTS.arch;
+        state.reliefInflection = DEFAULTS.reliefInflection;
+        state.edgeBoost = DEFAULTS.edgeBoost;
+
+        document.getElementById('sliderCols').value = state.cols;
+        document.getElementById('sliderRows').value = state.rows;
+        document.getElementById('sliderContrast').value = state.contrast;
+        document.getElementById('sliderArch').value = state.arch;
+        document.getElementById('sliderReliefInflection').value = state.reliefInflection;
+        document.getElementById('sliderEdgeBoost').value = state.edgeBoost;
+
+        document.getElementById('valCols').textContent = state.cols;
+        document.getElementById('valRows').textContent = state.rows;
+        document.getElementById('valContrast').textContent = state.contrast.toFixed(2);
+        document.getElementById('valArch').textContent = `${state.arch.toFixed(2)}×`;
+        document.getElementById('valReliefInflection').textContent = `${state.reliefInflection.toFixed(2)}×`;
+        document.getElementById('valEdgeBoost').textContent = `${state.edgeBoost}%`;
+
+        regenerateGridOnly();
+      });
+
+      // Plotter Speed & Gantry
+      document.getElementById('sliderSpeed').addEventListener('input', (e) => {
+        state.speed = parseInt(e.target.value, 10);
+        const perFrame = Math.max(1, Math.round(state.speed * 1.65));
+        document.getElementById('valSpeed').textContent = `${state.speed}× (${perFrame}/frame)`;
+      });
+
+      document.getElementById('chkShowGantry').addEventListener('change', (e) => {
+        state.showGantry = e.target.checked;
+        renderPlotterScene();
+      });
+
+      // Paper & Ink Presets
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-preset');
+          if (!PRESETS[key]) return;
+          state.preset = key;
+
+          document.querySelectorAll('.preset-btn').forEach((b) => {
+            b.classList.remove('border-[#e2b857]/80', 'bg-zinc-800/90');
+            b.classList.add('border-zinc-800', 'bg-[#0d0f12]');
+          });
+          btn.classList.remove('border-zinc-800', 'bg-[#0d0f12]');
+          btn.classList.add('border-[#e2b857]/80', 'bg-zinc-800/90');
+
+          renderPlotterScene();
+        });
+      });
+
+      // Exports
+      document.getElementById('btnDownloadStickerQuick').addEventListener('click', exportStickerPNG);
+      document.getElementById('btnExportSticker').addEventListener('click', exportStickerPNG);
+      document.getElementById('btnExportPNG').addEventListener('click', exportPlotterPNG);
+      document.getElementById('btnExportSVG').addEventListener('click', exportVectorSVG);
+    }
+
+    // Boot Application
+    window.addEventListener('load', () => {
+      buildPaperGrain();
+      bindEvents();
+      resizePlotterCanvas();
+      runFullPipeline(true);
+      requestAnimationFrame(animationLoop);
+    });
+  </script>
+</body>
+</html>
